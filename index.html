@@ -1,0 +1,1425 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>夜渡り抽選</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ece7db;
+        --bg-deep: #ddd5c2;
+        --panel: #f7f3ea;
+        --panel-2: #fffdf7;
+        --ink: #23201a;
+        --ink-soft: #5c5546;
+        --line: #c9bfa8;
+        --gold: #9a7b24;
+        --gold-bright: #b8912f;
+        --accent: #31456e;
+        --blood: #8e1f2f;
+        --blood-bg: #f6e3e1;
+        --safe: #2e5d43;
+        --safe-bg: #e2eee4;
+        --shadow: 0 10px 30px rgba(60, 48, 20, .16);
+        --slot-bg: #efe9da;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a0d16;
+          --bg-deep: #060810;
+          --panel: #12172a;
+          --panel-2: #171d33;
+          --ink: #e9e4d4;
+          --ink-soft: #a49d88;
+          --line: #2c3350;
+          --gold: #c9a959;
+          --gold-bright: #e6c87a;
+          --accent: #7d9bdb;
+          --blood: #ff8296;
+          --blood-bg: #33141d;
+          --safe: #8fd0a8;
+          --safe-bg: #12291e;
+          --shadow: 0 12px 34px rgba(0, 0, 0, .55);
+          --slot-bg: #0d1120;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", sans-serif;
+        background:
+          radial-gradient(1100px 480px at 50% -120px, rgba(201, 169, 89, .14), transparent 65%),
+          linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        background-attachment: fixed;
+        color: var(--ink);
+        line-height: 1.65;
+      }
+      button, input { font: inherit; }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      .wrap { max-width: 680px; margin: 0 auto; padding: 28px 18px 64px; }
+
+      header.hero { text-align: center; padding: 18px 0 6px; }
+      .hero .rule { display: flex; align-items: center; gap: 12px; justify-content: center; margin-bottom: 14px; }
+      .hero .rule::before, .hero .rule::after {
+        content: ""; height: 1px; width: min(120px, 26vw);
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .hero .rule span { color: var(--gold); font-size: 15px; letter-spacing: .5em; text-indent: .5em; }
+      h1 {
+        font-family: "Shippori Mincho", "Hiragino Mincho ProN", serif;
+        font-weight: 800; font-size: clamp(30px, 8vw, 44px);
+        margin: 0 0 6px; letter-spacing: .04em; line-height: 1.3;
+      }
+      h1 .wolf { color: var(--blood); }
+      .hero p.lead { margin: 0 auto; max-width: 34em; color: var(--ink-soft); font-size: 15px; }
+
+      .howto {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+        margin: 22px 0 4px;
+      }
+      .howto .step {
+        background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+        padding: 12px 12px 10px; font-size: 13px; color: var(--ink-soft);
+      }
+      .howto .step b { display: block; color: var(--ink); font-size: 14px; margin-bottom: 2px; }
+      .howto .step .no {
+        font-family: "Shippori Mincho", serif; color: var(--gold);
+        font-size: 20px; font-weight: 800; line-height: 1; display: block; margin-bottom: 6px;
+      }
+      @media (max-width: 520px) { .howto { grid-template-columns: 1fr; } }
+
+      section.card {
+        background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+        box-shadow: var(--shadow); padding: 20px; margin-top: 20px;
+      }
+      section.card h2 {
+        font-family: "Shippori Mincho", serif; font-size: 20px; font-weight: 700;
+        margin: 0 0 4px; letter-spacing: .03em;
+      }
+      section.card .sub { color: var(--ink-soft); font-size: 13.5px; margin: 0 0 14px; }
+
+      label.f-label { display: block; font-weight: 700; font-size: 14px; margin: 14px 0 6px; }
+      label.f-label:first-of-type { margin-top: 0; }
+      input[type="text"], textarea {
+        width: 100%; padding: 10px 12px; border-radius: 9px;
+        border: 1.5px solid var(--line); background: var(--panel-2); color: var(--ink);
+        font-size: 17px; letter-spacing: .06em;
+      }
+      input[type="text"]:focus, textarea:focus { outline: 2px solid var(--gold); outline-offset: 1px; border-color: var(--gold); }
+      textarea {
+        font-size: 14px; letter-spacing: 0; line-height: 1.5; resize: vertical;
+        word-break: break-all; font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      }
+      .btn {
+        appearance: none; border: 1.5px solid var(--line); background: var(--panel-2);
+        color: var(--ink); border-radius: 9px; padding: 10px 16px; cursor: pointer;
+        font-weight: 700; font-size: 15px; min-height: 44px;
+        display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+      }
+      .btn:hover { border-color: var(--gold); }
+      .btn:active { transform: translateY(1px); }
+      .btn-issue {
+        width: 100%; margin-top: 20px; min-height: 58px;
+        font-family: "Shippori Mincho", serif; font-size: 20px; font-weight: 800; letter-spacing: .14em;
+        color: #fff8e6; border: 1px solid var(--gold);
+        background: linear-gradient(180deg, #6d5518, #4a3a0e);
+        box-shadow: 0 6px 18px rgba(90, 70, 10, .35);
+      }
+      @media (prefers-color-scheme: dark) {
+        .btn-issue { background: linear-gradient(180deg, #8a6d1f, #5c4712); color: #fff6da; }
+      }
+      .note { font-size: 12.5px; color: var(--ink-soft); margin-top: 10px; }
+      .warn { color: var(--blood); font-weight: 700; font-size: 13.5px; min-height: 1.4em; margin-top: 8px; }
+
+      /* 候補の絞り込み（縛り） */
+      fieldset.filter {
+        border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2);
+        padding: 12px 14px 14px; margin: 18px 0 0; min-width: 0;
+      }
+      fieldset.filter legend {
+        font-weight: 900; font-size: 14px; padding: 0 6px; letter-spacing: .03em;
+      }
+      fieldset.filter legend .count { color: var(--gold); font-size: 12.5px; margin-left: 6px; letter-spacing: 0; }
+      fieldset.filter legend .count.ng { color: var(--blood); }
+      .filter-actions { display: flex; gap: 8px; margin: 2px 0 10px; }
+      .filter-actions .btn { min-height: 36px; padding: 6px 12px; font-size: 13px; }
+      .check-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      @media (max-width: 520px) { .check-grid { grid-template-columns: 1fr; } }
+      .check-item {
+        display: flex; align-items: center; gap: 9px; cursor: pointer;
+        border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px;
+        background: var(--panel); font-size: 14px; font-weight: 700; line-height: 1.4;
+      }
+      .check-item:has(input:checked) { border-color: var(--gold); }
+      .check-item input[type="checkbox"] { width: 19px; height: 19px; flex: none; accent-color: var(--gold); cursor: pointer; }
+      .check-item .sub2 { display: block; font-size: 11.5px; font-weight: 500; color: var(--ink-soft); }
+      .filter-note { font-size: 12.5px; color: var(--ink-soft); margin: 8px 0 0; }
+
+      /* 発行コード */
+      #codesCard { display: none; }
+      #codesCard.show { display: block; }
+      .link-row {
+        border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+        background: var(--panel-2); margin-top: 10px;
+      }
+      .link-row .lname { font-weight: 900; font-size: 16px; margin-bottom: 8px; word-break: break-all; }
+      .link-row .lname .slot-no { font-size: 12px; font-weight: 700; color: var(--gold); letter-spacing: .12em; margin-right: 8px; }
+      .link-flex { display: flex; gap: 8px; }
+      .link-flex input { flex: 1; min-width: 0; font-size: 17px; letter-spacing: .1em; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+      .link-flex .btn { flex: none; min-width: 92px; }
+      .btn-open { margin-top: 14px; }
+
+      /* 結果 */
+      #resultCard { display: none; }
+      #resultCard.show { display: block; }
+      .boss-stage {
+        text-align: center; padding: 18px 10px 14px; border-radius: 12px;
+        background: var(--slot-bg); border: 1px solid var(--line);
+      }
+      .boss-stage .cap { font-size: 12px; letter-spacing: .3em; color: var(--gold); font-weight: 700; }
+      #bossName {
+        font-family: "Shippori Mincho", serif; font-weight: 800;
+        font-size: clamp(30px, 9vw, 46px); line-height: 1.25; margin: 6px 0 2px; min-height: 1.25em;
+      }
+      #bossName.spinning { opacity: .75; }
+      #bossReal { font-size: 15px; color: var(--ink-soft); min-height: 1.5em; }
+      #bossReal b { color: var(--ink); }
+      .boss-meta { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+      .chip {
+        font-size: 12.5px; font-weight: 700; border: 1px solid var(--line);
+        border-radius: 999px; padding: 3px 12px; background: var(--panel-2); color: var(--ink-soft);
+      }
+      .chip b { color: var(--gold); }
+      .chip .star { color: var(--gold-bright); letter-spacing: .08em; }
+
+      .party { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+      @media (max-width: 520px) { .party { grid-template-columns: 1fr; } }
+      .member {
+        border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+        background: var(--panel-2); opacity: 0; transform: translateY(8px);
+        transition: opacity .45s ease, transform .45s ease;
+      }
+      .member.revealed { opacity: 1; transform: none; }
+      .member .who { font-size: 12px; font-weight: 700; color: var(--gold); letter-spacing: .1em; }
+      .member .pname { font-weight: 900; font-size: 16px; margin: 1px 0 8px; word-break: break-all; }
+      .member .char {
+        font-family: "Shippori Mincho", serif; font-size: 24px; font-weight: 800; line-height: 1.3;
+      }
+      .member .char small { font-size: 11px; font-family: "Zen Kaku Gothic New", sans-serif; color: var(--blood); font-weight: 900; vertical-align: super; }
+      .member .trait { font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; }
+      .member.sealed { background: var(--slot-bg); border-style: dashed; }
+      .member.sealed .char { color: var(--ink-soft); letter-spacing: .25em; }
+      .member .role-btn { width: 100%; margin-top: 12px; }
+      .member .role-state { font-size: 12px; color: var(--ink-soft); text-align: center; margin-top: 6px; min-height: 1.3em; }
+      .host-return { margin-top: 16px; text-align: center; }
+      #respinBtn { display: none; width: 100%; margin-top: 14px; }
+      #respinBtn.show { display: inline-flex; }
+
+      /* 役職モーダル */
+      .overlay {
+        position: fixed; inset: 0; background: rgba(4, 5, 10, .72);
+        display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+      }
+      .overlay.open { display: flex; }
+      .role-card {
+        background: var(--panel); border: 1.5px solid var(--gold); border-radius: 16px;
+        max-width: 420px; width: 100%; padding: 28px 24px; text-align: center;
+        box-shadow: 0 24px 60px rgba(0,0,0,.5);
+      }
+      .role-card .for { color: var(--ink-soft); font-size: 14px; font-weight: 700; }
+      .role-card .role {
+        font-family: "Shippori Mincho", serif; font-weight: 800;
+        font-size: clamp(38px, 11vw, 54px); margin: 8px 0 4px; line-height: 1.2;
+      }
+      .role-card.is-wolf .role { color: var(--blood); }
+      .role-card.is-safe .role { color: var(--safe); }
+      .role-card .desc { font-size: 14px; color: var(--ink-soft); margin: 0 0 18px; }
+      .role-card .btn { width: 100%; }
+      .countdown { font-size: 12px; color: var(--ink-soft); margin-top: 10px; min-height: 1.3em; }
+
+      .pool { margin-top: 20px; }
+      .pool h3 { font-size: 14px; margin: 0 0 8px; letter-spacing: .06em; }
+      .pool ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+      .pool li {
+        font-size: 12.5px; border: 1px solid var(--line); border-radius: 999px;
+        padding: 3px 11px; background: var(--panel-2); color: var(--ink-soft);
+      }
+      .pool li b { color: var(--ink); font-weight: 700; }
+      footer { text-align: center; color: var(--ink-soft); font-size: 12px; margin-top: 28px; }
+      .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 20px 0 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px; }
+      .mode-switch button { border: 1.5px solid transparent; background: transparent; color: var(--ink-soft); border-radius: 9px; padding: 12px 8px; cursor: pointer; font-weight: 900; font-size: 15px; min-height: 52px; line-height: 1.35; }
+      .mode-switch button small { display: block; font-size: 11.5px; font-weight: 500; }
+      .mode-switch button.active { background: var(--panel-2); border-color: var(--gold); color: var(--ink); box-shadow: var(--shadow); }
+      .mode-switch button.active small { color: var(--gold); }
+      .ng-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+      .ng-list li { border: 1.5px solid var(--blood); background: var(--blood-bg); color: var(--ink); border-radius: 10px; padding: 10px 14px; font-weight: 900; font-size: 16px; }
+      .ng-list li .ng-no { color: var(--blood); font-size: 12px; letter-spacing: .1em; margin-right: 8px; }
+      .seg { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+      .seg button { border: 1.5px solid var(--line); background: var(--panel-2); color: var(--ink); border-radius: 999px; padding: 6px 16px; cursor: pointer; font-weight: 700; min-height: 40px; }
+      .seg button.active { border-color: var(--gold); background: var(--slot-bg); }
+      .ng-secret { text-align: left; border: 1.5px solid var(--blood); background: var(--blood-bg); border-radius: 10px; padding: 12px 14px; margin: 0 0 16px; }
+      .ng-secret .t { font-weight: 900; color: var(--blood); font-size: 13px; letter-spacing: .06em; }
+      .ng-secret ul { margin: 6px 0 0; padding-left: 1.2em; font-weight: 900; font-size: 16px; }
+      /* モード別の縛り範囲の比較 */
+      .mode-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+      @media (max-width: 520px) { .mode-compare { grid-template-columns: 1fr; } }
+      .mode-compare .mc { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--panel-2); font-size: 13px; color: var(--ink-soft); }
+      .mode-compare .mc b.mc-title { display: block; color: var(--ink); font-size: 14.5px; margin-bottom: 4px; }
+      .mode-compare .mc.yotei { border-color: var(--gold); }
+      .mode-compare .mc.yashoku { border-color: var(--blood); }
+      .mode-compare .mc ul { margin: 6px 0 0; padding-left: 1.15em; }
+      .mode-compare .mc li { margin: 2px 0; }
+      /* 1人分の個別の禁止項目（カード内） */
+      .p-ng { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; text-align: left; }
+      .p-ng .p-ng-title { font-size: 12px; font-weight: 900; color: var(--blood); letter-spacing: .06em; margin-bottom: 6px; }
+      .p-ng ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+      .p-ng li { border: 1.5px solid var(--blood); background: var(--blood-bg); border-radius: 8px; padding: 7px 10px; font-weight: 900; font-size: 13.5px; line-height: 1.45; }
+      .p-ng li .ng-no { color: var(--blood); font-size: 11px; letter-spacing: .08em; margin-right: 6px; }
+      /* 候補一覧の出る／出ないバッジ */
+      .pool li .badge { display: inline-block; font-size: 10.5px; font-weight: 900; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
+      .pool li .badge.both { background: var(--safe-bg); color: var(--safe); border: 1px solid var(--safe); }
+      .pool li .badge.normal-only { background: var(--blood-bg); color: var(--blood); border: 1px solid var(--blood); }
+      @media (prefers-reduced-motion: reduce) {
+        .member { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <div style="text-align:right;margin-bottom:6px;"><button type="button" class="btn" id="langToggle" style="min-height:40px;padding:6px 16px;font-size:14px;">🌐 English</button></div>
+        <div class="rule"><span>◆ ◆ ◆</span></div>
+        <h1 id="pageTitle">夜渡り抽選</h1>
+        <p class="lead" id="lead">ボタンでモードを切り替えられます。「通常抽選」はコード不要でその場で回すモード、「夜蝕者抽選」は8桁コードで役職を配る人狼モードです。縛り（禁止項目）の出方がモードで違います：通常抽選は全54種から1人3個ずつ個別に配って全員に公開、夜蝕者抽選はバレにくい38種だけから夜蝕者1人に2個だけ秘密で配ります。</p>
+      </header>
+
+      <div class="mode-switch" role="group" aria-label="モード切り替え">
+        <button type="button" id="modeNormalBtn" class="active">通常抽選<small>全員に公開／縛りは1人3個ずつ個別</small></button>
+        <button type="button" id="modeYashokuBtn">夜蝕者抽選<small>人狼／縛りは夜蝕者だけに秘密で2個</small></button>
+      </div>
+
+      <div class="mode-compare" id="modeCompare" aria-label="モード別の縛りの違い">
+        <div class="mc yotei">
+          <b class="mc-title">通常抽選の縛り ― 全54種・1人3個ずつ・全員に公開</b>
+          全員共通ではありません。PLAYER 1〜3それぞれに別々の禁止項目を3個ずつ配ります。
+          <ul>
+            <li><b>全54種</b>から出ます（ジャンプ禁止・ダッシュ禁止など見れば分かるもの、武器種縛り、合流禁止も含む）</li>
+            <li>キャラと一緒に<b>全員分をこの画面に公開</b>します</li>
+          </ul>
+        </div>
+        <div class="mc yashoku">
+          <b class="mc-title">夜蝕者抽選の縛り ― 38種だけ・夜蝕者だけ・秘密</b>
+          縛りを持つのは夜蝕者1人だけです。他の2人には配られません。
+          <ul>
+            <li><b>バレにくい38種だけ</b>から2個（ジャンプ禁止など見れば分かる14種＋通常抽選専用2種は出ません）</li>
+            <li><b>夜蝕者本人にしか見えません</b>（専用コードの役職画面でのみ表示）</li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="normalMode">
+        <section class="card" aria-labelledby="nSetupH">
+          <h2 id="nSetupH">通常抽選</h2>
+          <p class="sub" id="nSetupSub">コードは不要です。その場でボスと PLAYER 1〜3 全員のキャラを抽選します。結果は全員分この画面に表示されるので、画面を見せ合う・共有するだけで使えます。キャラの重複ありです。</p>
+          <fieldset class="filter" aria-labelledby="nBossFilterH">
+            <legend id="nBossFilterH">ボス候補の絞り込み<span class="count" id="nBossCount"></span></legend>
+            <div class="filter-actions">
+              <button type="button" class="btn" id="nBossAll">すべて選ぶ</button>
+              <button type="button" class="btn" id="nBossNone">すべて外す</button>
+            </div>
+            <div class="check-grid" id="nBossChecks"></div>
+            <p class="filter-note">チェックしたボスだけから抽選します（最低1体）。</p>
+          </fieldset>
+          <fieldset class="filter" aria-labelledby="nCharFilterH">
+            <legend id="nCharFilterH">キャラ候補の絞り込み<span class="count" id="nCharCount"></span></legend>
+            <div class="filter-actions">
+              <button type="button" class="btn" id="nCharAll">すべて選ぶ</button>
+              <button type="button" class="btn" id="nCharNone">すべて外す</button>
+            </div>
+            <div class="check-grid" id="nCharChecks"></div>
+            <p class="filter-note">チェックしたキャラだけから、重複ありで3人に割り当てます（最低1人）。</p>
+          </fieldset>
+          <fieldset class="filter" aria-labelledby="nNgH">
+            <legend id="nNgH">縛りプレイ（禁止項目）― 通常抽選用：全54種・1人3個ずつ</legend>
+            <p class="filter-note" id="nNgNote" style="margin:0 0 6px;">縛りありにすると、<b>全員共通ではなく、PLAYER 1〜3それぞれに別々の禁止項目を3個ずつ</b>配ります（合計9個・重複なし）。使うのは<b>全54種</b>で、ジャンプ禁止・ダッシュ禁止など見れば分かるもの、武器種縛り、合流禁止も含みます。各人の禁止項目は、その人のキャラカードの中に公開表示されます。※夜蝕者抽選ではこの54種は使わず、バレにくい38種だけを夜蝕者に秘密で配ります。</p>
+            <label class="f-label" for="nNgSeg" id="nNgSegLabel">縛り（禁止項目）</label>
+            <div class="seg" id="nNgSeg" role="group" aria-label="縛りの有無">
+              <button type="button" data-n="0" class="active">なし（通常の抽選）</button>
+              <button type="button" data-n="3">あり（1人3個ずつ個別）</button>
+            </div>
+          </fieldset>
+          <div class="warn" id="nWarn" role="alert"></div>
+          <button type="button" class="btn btn-issue" id="nSpinBtn">ルーレットを回す</button>
+        </section>
+
+        <section class="card" id="nResultCard" style="display:none;" aria-labelledby="nResultH">
+          <h2 id="nResultH">今回の出撃（通常抽選）</h2>
+          <p class="sub" id="nResultSub">ボスと全員のキャラはすべて公開情報です。縛りありの場合は、各人の禁止項目（1人3個ずつ）がその人のカードの中に公開表示されます。全員でこの画面を見て確認してください。</p>
+          <div class="boss-stage">
+            <div class="cap" data-cap>― 夜の王 ―</div>
+            <div id="nBossName">？？？</div>
+            <div id="nBossReal"></div>
+            <div class="boss-meta" id="nBossMeta"></div>
+          </div>
+          <div class="party" id="nParty"></div>
+          <div id="nNgArea"></div>
+          <button type="button" class="btn" id="nRespinBtn" style="width:100%;margin-top:14px;">もう一度回す</button>
+        </section>
+      </div>
+
+      <div id="yashokuMode" style="display:none;">
+
+      <div class="howto" id="howto">
+        <div class="step"><span class="no">1</span><b>ホストがコードを発行</b>ホストが専用コードを発行する。</div>
+        <div class="step"><span class="no">2</span><b>コードを各自に渡す</b>3つの8桁コードを、それぞれ本人にだけ送る。</div>
+        <div class="step"><span class="no">3</span><b>自分のコードを入力</b>このページ上部の入力欄に自分の8桁コードを入れると、ボス（全員共通）と全員のキャラが表示され、役職は自分の分だけが表示される。</div>
+      </div>
+
+      <section class="card" id="entryCard" aria-labelledby="entryH">
+        <h2 id="entryH">自分のコードを開く</h2>
+        <p class="sub">ホストから受け取った8桁の専用コードを入力すると、全員のキャラが表示され、役職はあなたの分だけが表示されます。ボスは全員共通です。</p>
+        <label class="f-label" for="codeInput">専用コード（8桁）</label>
+        <textarea id="codeInput" rows="2" placeholder="例：AB3D-EF7H" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        <div class="warn" id="codeWarn" role="alert"></div>
+        <button type="button" class="btn btn-issue btn-open" id="openCodeBtn">自分の結果を見る</button>
+      </section>
+
+      <section class="card" id="hostCard" aria-labelledby="setupH">
+        <h2 id="setupH">ホスト：出撃の準備</h2>
+        <p class="sub">必要ならボス候補とキャラ候補を絞ってから発行すると、PLAYER 1〜3 それぞれに8桁の専用コードが3つ作られます。抽選結果（ボス・全員のキャラ・役職）はコードに直接入っており、役職は本人の分だけが表示されます。あわせて、夜蝕者には禁止項目（縛り）が2つ秘密の課題として配られます（夜蝕者本人にしか見えません）。夜蝕者抽選で出るのはバレにくい38種だけです。ジャンプ禁止・ダッシュ禁止・回避禁止など見れば分かる14種と、武器種縛り・合流禁止の2種（通常抽選専用）は夜蝕者抽選では出ません。通常抽選では逆に全54種から1人3個ずつ全員に配ります。守り切ってバレなければ夜蝕者の勝ちです。</p>
+
+        <fieldset class="filter" aria-labelledby="bossFilterH">
+          <legend id="bossFilterH">ボス候補の絞り込み<span class="count" id="bossCount"></span></legend>
+          <div class="filter-actions">
+            <button type="button" class="btn" id="bossAll">すべて選ぶ</button>
+            <button type="button" class="btn" id="bossNone">すべて外す</button>
+          </div>
+          <div class="check-grid" id="bossChecks"></div>
+          <p class="filter-note">チェックしたボスだけから抽選します（最低1体）。</p>
+        </fieldset>
+
+        <fieldset class="filter" aria-labelledby="charFilterH">
+          <legend id="charFilterH">キャラ候補の絞り込み<span class="count" id="charCount"></span></legend>
+          <div class="filter-actions">
+            <button type="button" class="btn" id="charAll">すべて選ぶ</button>
+            <button type="button" class="btn" id="charNone">すべて外す</button>
+          </div>
+          <div class="check-grid" id="charChecks"></div>
+          <p class="filter-note">チェックしたキャラだけから、重複ありで3人に割り当てます（最低1人）。同じキャラが複数人に当たることもあります。</p>
+        </fieldset>
+
+        <div class="warn" id="warn" role="alert"></div>
+        <button type="button" class="btn btn-issue" id="issueBtn">専用コードを発行する</button>
+        <p class="note">発行するたびに新しい組み合わせになります。次の試合は、もう一度発行し直してください。コードは8桁なので、コピーしてそのまま本人に送れます。</p>
+      </section>
+
+      <section class="card" id="codesCard" aria-labelledby="codesH">
+        <h2 id="codesH">各自の専用コード</h2>
+        <p class="sub">各コードは本人のものだけを渡してください。この画面には結果（ボス・キャラ・役職）は表示されません。ホスト自身も、自分のコードを上部の入力欄に入れて確認してください。</p>
+        <div id="codesList"></div>
+      </section>
+
+      <section class="card" id="resultCard" aria-labelledby="resultH">
+        <h2 id="resultH">今回の出撃</h2>
+        <p class="sub" id="resultSub">ボスは全員共通です。キャラは全員分表示され、役職はあなたの分だけが表示されます。</p>
+
+        <div class="boss-stage">
+          <div class="cap" data-cap>― 夜の王 ―</div>
+          <div id="bossName">？？？</div>
+          <div id="bossReal"></div>
+          <div class="boss-meta" id="bossMeta"></div>
+        </div>
+
+        <div class="party" id="party"></div>
+
+        <button type="button" class="btn" id="respinBtn">もう一度回す（結果は同じ）</button>
+
+        <p class="note">キャラは全員分表示されています。他のプレイヤーの役職はこの画面には表示されません。役職は各自が自分の専用コードで確認してください。</p>
+
+        <div class="host-return">
+          <a class="btn" id="toHost" href="https://muse.ai/s/naitoreinren-lang-ruretuto-yxj6xcbpsujfxw/1BA6pkOS5Nw1OKZXaW4LErJGUR2YQEpoU5G0w2z7iEo">新しい部屋を作る（ホスト画面へ）</a>
+        </div>
+      </section>
+
+      </div>
+
+      <section class="card pool">
+        <h2 style="font-size:17px;">候補一覧</h2>
+        <h3>夜の王（本編8体＋DLC2体＋深き夜）</h3>
+        <ul id="bossPool"></ul>
+        <h3 style="margin-top:14px;">夜渡り（10人）</h3>
+        <ul id="charPool"></ul>
+        <h3 style="margin-top:14px;" id="ngPoolH">禁止項目（縛り）― 通常抽選：全54種／夜蝕者抽選：バレにくい38種だけ</h3>
+        <ul id="ngPool"></ul>
+      </section>
+
+      <footer>ELDEN RING NIGHTREIGN の非公式ファンツールです。</footer>
+    </div>
+
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="roleTitle">
+      <div class="role-card" id="roleCard">
+        <div class="for" id="roleFor"></div>
+        <div class="role" id="roleTitle"></div>
+        <p class="desc" id="roleDesc"></p>
+        <div class="ng-secret" id="roleNg" style="display:none;">
+          <div class="t">あなたの禁止項目（他の人には見せないこと）</div>
+          <ul id="roleNgList"></ul>
+          <div style="font-size:12.5px;margin-top:6px;">この2つを最後まで破らず、しかも正体がバレなければあなたの勝ちです。破りそうになったら、理由をつけてごまかしてください。</div>
+        </div>
+        <button type="button" class="btn" id="roleClose">確認したので閉じる</button>
+        <div class="countdown" id="countdown"></div>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ===== データ ===== */
+      var BOSSES = [
+        { exp: "三つ首の獣",   name: "グラディウス", stars: 1, weak: "聖属性" },
+        { exp: "兆し",         name: "マリス",       stars: 2, weak: "雷属性" },
+        { exp: "霧の裂け目",   name: "カリゴ",       stars: 3, weak: "炎属性" },
+        { exp: "喰らいつく顎", name: "エデレ",       stars: 3, weak: "毒" },
+        { exp: "闇駆ける狩人", name: "フルゴール",   stars: 4, weak: "雷属性" },
+        { exp: "知性の蟲",     name: "グノスター",   stars: 4, weak: "炎属性" },
+        { exp: "調律の魔物",   name: "リブラ",       stars: 5, weak: "発狂／聖属性" },
+        { exp: "夜を象る者",   name: "ナメレス", stars: 5, weak: "聖属性", final: true },
+        { exp: "安寧者たち",   name: "ハルモニア",   stars: 5, weak: "睡眠", dlc: true },
+        { exp: "瓦礫の王",     name: "ストラゲス",   stars: 5, weak: "弱点表記なし／凍傷有効", dlc: true },
+        { exp: "深き夜",       name: "深き夜",       stars: 5, weak: "―（夜の王はランダム）", deep: true }
+      ];
+
+      var CHARS = [
+        { name: "追跡者", trait: "バランスの良い近接。クローショットで高速移動し、アーツで体勢を崩す。" },
+        { name: "守護者", trait: "HPとスタミナ、盾の受け値に優れた前線の壁。強敵の連続攻撃も受け続けられる。" },
+        { name: "レディ", trait: "技量と知力に優れる。スキル「リステージ」で周囲の出来事を再演し、柔軟に戦う。" },
+        { name: "隠者",   trait: "知力・信仰に秀でた魔術と祈祷の火力役。高いFPで強力な魔術を連発できる。" },
+        { name: "鉄の目", trait: "弓による安定した遠距離戦。マーキングで弱点を作り、攻防一体の火力支援。" },
+        { name: "無頼漢", trait: "高いHPと筋力で最前線で豪快に殴る。スキル中は倒れない強靭さで敵に張り付く。" },
+        { name: "執行者", trait: "技量と神秘に優れる。妖刀の「弾き」による一対一では他の追随を許さない。" },
+        { name: "復讐者", trait: "信仰に優れ、霊体を使役しながら戦う。アーツ「不死の行進」で味方を死から守る。" },
+        { name: "学者",   trait: "狭間の地を求め歩む学び手。神秘に優れ、戦いの場を掌握することで測りきれない戦力を持つ。", dlc: true },
+        { name: "葬儀屋", trait: "夜の王を討つ主命に従い現れた修道女。筋力と信仰に優れ、敵を容易く死に追いやる。", dlc: true }
+      ];
+
+      /* ===== 禁止項目（縛り） =====
+         共通リスト。夜蝕者抽選では夜蝕者にだけ2つ秘密の課題として配られ、
+         通常モードの縛りでは全員に公開して使う。 */
+      var NG_ITEMS = [
+        "アーツ禁止", "スキル禁止", "聖杯瓶を飲むの禁止", "マップを見るの禁止",
+        "ピンを立てるの禁止", "味方を蘇生するの禁止", "教会に行くの禁止", "封牢に行くの禁止",
+        "商人で買い物するの禁止", "武器を拾うの禁止（初期武器のみ）", "タリスマンの付け替え・拾うの禁止",
+        "回避（ローリング）禁止", "ガード禁止", "ジャンプ禁止", "ダッシュ禁止", "ロックオン禁止",
+        "致命の一撃禁止", "パリィ禁止", "両手持ち禁止", "二刀流禁止", "弓・遠距離攻撃禁止",
+        "魔術の使用禁止", "祈祷の使用禁止", "消費アイテムの使用禁止", "レベルアップ禁止",
+        "祝福に触れるの禁止", "鍛冶で強化するの禁止", "宝箱を開けるの禁止", "遺物禁止",
+        "付帯効果付き武器を拾うの禁止", "レア武器（紫）以上を拾うの禁止", "ボスの弱点属性の武器を使うの禁止",
+        "味方と同じ場所に行くの禁止", "味方から離れるの禁止（常に近くで行動）", "先頭を歩くの禁止（常に味方の後ろ）",
+        "最後尾を歩くの禁止（常に先頭を歩く）", "霊気流を使うの禁止", "中央砦に行くの禁止",
+        "中央砦の地下に行くの禁止", "フィールドボスに近づくの禁止", "ボス以外の敵を倒すの禁止",
+        "アイテムを味方に渡すの禁止", "弱攻撃禁止（強攻撃のみ）", "強攻撃禁止（弱攻撃のみ）",
+        "敵の背後から攻撃するの禁止", "状態異常を付ける武器の使用禁止", "属性付き武器の使用禁止",
+        "盾を使うの禁止", "バフをかけるの禁止", "来た道を戻るの禁止",
+        "夜のボス戦で最初に攻撃するの禁止", "ボスにトドメを刺すの禁止"
+      ];
+      /* 通常モードの縛り専用（夜蝕者抽選では使わない） */
+      var NG_NORMAL_ONLY = [
+        "武器種縛り（武器種は抽選で指定）",
+        "合流禁止（夜のボス戦以外は合流せず、常にソロ行動）"
+      ];
+      var NG_NORMAL_POOL = NG_ITEMS.concat(NG_NORMAL_ONLY);
+      /* 夜蝕者抽選では出さない項目：守っていることが味方から見て明らかに分かるもの。
+         ジャンプ・ダッシュ・回避などの基本動作系と、構え・攻撃の種類・位置取りが
+         常時見えてしまうもの。夜蝕者には配らず、通常モードの縛りでのみ使う。 */
+      var NG_YASHOKU_EXCLUDED = [
+        "回避（ローリング）禁止", "ガード禁止", "ジャンプ禁止", "ダッシュ禁止", "ロックオン禁止",
+        "両手持ち禁止", "二刀流禁止", "盾を使うの禁止",
+        "弱攻撃禁止（強攻撃のみ）", "強攻撃禁止（弱攻撃のみ）",
+        "味方と同じ場所に行くの禁止", "先頭を歩くの禁止（常に味方の後ろ）",
+        "最後尾を歩くの禁止（常に先頭を歩く）", "霊気流を使うの禁止"
+      ];
+      /* 夜蝕者に配れる項目＝NG_ITEMSから上記を除いたものの「NG_ITEMS上の番号」一覧。
+         コードには従来どおりNG_ITEMSの番号を入れるため、既存コードとも互換。 */
+      var NG_YASHOKU_INDICES = NG_ITEMS.map(function (_, i) { return i; }).filter(function (i) {
+        return NG_YASHOKU_EXCLUDED.indexOf(NG_ITEMS[i]) < 0;
+      });
+
+      /* ===== English data (language toggle) ===== */
+      var LANG = "ja";
+      function L(j, e) { return LANG === "en" ? e : j; }
+      var BOSS_EN = [
+        { exp: "Tricephalos", name: "Gladius", weak: "Holy" },
+        { exp: "Augur", name: "Maris", weak: "Lightning" },
+        { exp: "Fissure in the Fog", name: "Caligo", weak: "Fire" },
+        { exp: "Gaping Jaw", name: "Adel", weak: "Poison" },
+        { exp: "Darkdrift Knight", name: "Fulghor", weak: "Lightning" },
+        { exp: "Sentient Pest", name: "Gnoster", weak: "Fire" },
+        { exp: "Equilibrious Beast", name: "Libra", weak: "Madness / Holy" },
+        { exp: "Night Aspect", name: "Heolstor", weak: "Holy" },
+        { exp: "Harmonia", name: "Harmonia", weak: "Sleep" },
+        { exp: "Stragess", name: "Stragess", weak: "No listed weakness / Frostbite works" },
+        { exp: "Deep of Night", name: "Deep of Night", weak: "- (Nightlord is random)" }
+      ];
+      var CHAR_EN = [
+        { name: "Wylder", trait: "Balanced melee fighter. Claw Shot for fast movement, Ultimate Art breaks stances." },
+        { name: "Guardian", trait: "High HP, stamina and shield guard. A front-line wall that keeps blocking heavy combos." },
+        { name: "Duchess", trait: "High dexterity and intelligence. Restage replays recent events for flexible plays." },
+        { name: "Recluse", trait: "Sorcery and incantation damage dealer with high FP for repeated powerful spells." },
+        { name: "Ironeye", trait: "Steady ranged bow combat. Marking creates weak points and supports the team." },
+        { name: "Raider", trait: "High HP and strength brawler. Stays standing through hits while his skill is active." },
+        { name: "Executor", trait: "Dexterity and arcane specialist. Unmatched in one-on-one duels with cursed-sword deflections." },
+        { name: "Revenant", trait: "Faith caster who fights with spirits. Her Ultimate Art protects allies from death." },
+        { name: "Scholar", trait: "Arcane scholar who walks the Lands Between and controls the battlefield.", dlc: true },
+        { name: "Undertaker", trait: "A nun sent to slay the Nightlord. High strength and faith, driving enemies to death.", dlc: true }
+      ];
+      var NG_EN = [
+        "No Ultimate Art", "No Character Skill", "No Flask of Crimson Tears", "No opening the map",
+        "No placing pins", "No reviving allies", "No visiting churches", "No Evergaols",
+        "No buying from merchants", "No picking up weapons (starting weapon only)", "No swapping or picking up talismans",
+        "No dodging (rolling)", "No guarding", "No jumping", "No sprinting", "No lock-on",
+        "No critical hits", "No parrying", "No two-handing", "No dual wielding", "No bows / ranged attacks",
+        "No sorceries", "No incantations", "No consumable items", "No leveling up",
+        "No Sites of Grace", "No smithing upgrades", "No opening chests", "No relics",
+        "No picking up weapons with passive effects", "No picking up Rare (purple) or better weapons", "No using the boss's weakness element",
+        "No going where allies are", "No leaving your allies (always stay close)", "No walking in front (always stay behind allies)",
+        "No walking at the back (always lead)", "No Spiritstreams", "No visiting the central fort",
+        "No central fort basement", "No approaching field bosses", "No killing non-boss enemies",
+        "No dropping items for allies", "No light attacks (heavy attacks only)", "No heavy attacks (light attacks only)",
+        "No attacking enemies from behind", "No weapons that inflict status effects", "No elemental weapons",
+        "No shields", "No buffs", "No backtracking",
+        "No landing the first hit on the Nightlord", "No landing the killing blow on the boss"
+      ];
+      var NG_NORMAL_ONLY_EN = [
+        "Weapon-type challenge (one weapon type is drawn for you)",
+        "No regrouping (stay solo except during the Nightlord fight)"
+      ];
+      var WEAPON_TYPES_EN = [
+        "Dagger", "Straight Sword", "Greatsword", "Colossal Sword", "Thrusting Sword", "Heavy Thrusting Sword", "Curved Sword", "Curved Greatsword",
+        "Katana", "Twinblade", "Axe", "Greataxe", "Hammer", "Flail", "Warhammer", "Colossal Weapon",
+        "Spear", "Great Spear", "Halberd", "Reaper", "Whip", "Fist", "Claw", "Bow", "Greatbow", "Crossbow"
+      ];
+      function bExp(b) { return LANG === "en" ? BOSS_EN[BOSSES.indexOf(b)].exp : b.exp; }
+      function bName(b) { return LANG === "en" ? BOSS_EN[BOSSES.indexOf(b)].name : b.name; }
+      function bWeak(b) { return LANG === "en" ? BOSS_EN[BOSSES.indexOf(b)].weak : b.weak; }
+      function cName(c) { return LANG === "en" ? CHAR_EN[CHARS.indexOf(c)].name : c.name; }
+      function cTrait(c) { return LANG === "en" ? CHAR_EN[CHARS.indexOf(c)].trait : c.trait; }
+      function ngItemText(gi) { return LANG === "en" ? NG_EN[gi] : NG_ITEMS[gi]; }
+      function weaponText(wi) {
+        return LANG === "en"
+          ? WEAPON_TYPES_EN[wi] + " only (you may only use " + WEAPON_TYPES_EN[wi] + " weapons)"
+          : WEAPON_TYPES[wi] + "縛り（使える武器種は" + WEAPON_TYPES[wi] + "のみ）";
+      }
+      function ngPoolText(poolIdx, wi) {
+        if (poolIdx < NG_ITEMS.length) return ngItemText(poolIdx);
+        var oi = poolIdx - NG_ITEMS.length;
+        if (oi === 0) return wi == null ? (LANG === "en" ? NG_NORMAL_ONLY_EN[0] : NG_NORMAL_ONLY[0]) : weaponText(wi);
+        return LANG === "en" ? NG_NORMAL_ONLY_EN[oi] : NG_NORMAL_ONLY[oi];
+      }
+      /* 武器種縛り用：抽選で1種を指定し「フレイル縛り」のように武器種名で表示する */
+      var WEAPON_TYPES = [
+        "短剣", "直剣", "大剣", "特大剣", "刺剣", "重刺剣", "曲剣", "大曲剣",
+        "刀", "両刃剣", "斧", "大斧", "ハンマー", "フレイル", "大槌", "特大武器",
+        "槍", "大槍", "斧槍", "鎌", "鞭", "拳", "鉤爪", "弓", "大弓", "クロスボウ"
+      ];
+      function weaponShibariText() {
+        return weaponText(Math.floor(Math.random() * WEAPON_TYPES.length));
+      }
+      function drawNg(pool, count) {
+        var idx = pool.map(function (_, i) { return i; });
+        for (var i = idx.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = idx[i]; idx[i] = idx[j]; idx[j] = t;
+        }
+        return idx.slice(0, count);
+      }
+
+      /* ===== シード付き乱数（同じシード→同じ結果） ===== */
+      function xmur3(str) {
+        var h = 1779033703 ^ str.length;
+        for (var i = 0; i < str.length; i++) {
+          h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+          h = (h << 13) | (h >>> 19);
+        }
+        return function () {
+          h = Math.imul(h ^ (h >>> 16), 2246822507);
+          h = Math.imul(h ^ (h >>> 13), 3266489909);
+          return (h ^= h >>> 16) >>> 0;
+        };
+      }
+      function mulberry32(a) {
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          var t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function sanitizeIndices(list, max) {
+        if (!Array.isArray(list)) return null;
+        var seen = {}, out = [];
+        list.forEach(function (v) {
+          var n = Number(v);
+          if (isFinite(n) && Math.floor(n) === n && n >= 0 && n < max && !seen[n]) {
+            seen[n] = true; out.push(n);
+          }
+        });
+        return out;
+      }
+
+      function drawResult(code, bossSel, charSel) {
+        var seedFn = xmur3("nightreign-jinro::" + code);
+        var rand = mulberry32(seedFn());
+        // 絞り込みがあれば、その候補だけから抽選する（無効な指定は全候補にフォールバック）
+        var bIdx = sanitizeIndices(bossSel, BOSSES.length);
+        var bossPool = (bIdx && bIdx.length >= 1)
+          ? bIdx.map(function (i) { return BOSSES[i]; }) : BOSSES.slice();
+        var boss = bossPool[Math.floor(rand() * bossPool.length)];
+        // キャラは重複ありで3人分（各人を独立に抽選する）
+        var cIdx = sanitizeIndices(charSel, CHARS.length);
+        var pool = (cIdx && cIdx.length >= 1)
+          ? cIdx.map(function (i) { return CHARS[i]; }) : CHARS.slice();
+        var chars = [];
+        for (var k = 0; k < 3; k++) {
+          chars.push(pool[Math.floor(rand() * pool.length)]);
+        }
+        var wolf = Math.floor(rand() * 3);
+        return { boss: boss, chars: chars, wolf: wolf };
+      }
+
+      /* ===== コード用エンコード（名前＋シード＋自分の番号＋絞り込みをコード文字列に埋め込む） ===== */
+      function encodePayload(obj) {
+        var json = JSON.stringify(obj);
+        var b64 = btoa(unescape(encodeURIComponent(json)));
+        return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+      function decodePayload(s) {
+        s = String(s).replace(/-/g, "+").replace(/_/g, "/");
+        while (s.length % 4) s += "=";
+        var json = decodeURIComponent(escape(atob(s)));
+        return JSON.parse(json);
+      }
+      /* 入力された文字列からコード本体を取り出す。
+         旧方式のリンク（?room=／#room= 付きURL）を貼られた場合も拾えるようにする */
+      function extractCode(raw) {
+        var s = String(raw == null ? "" : raw).trim();
+        var m = /room=([A-Za-z0-9\-_]+)/.exec(s);
+        if (m) return m[1];
+        return s.replace(/\s+/g, "");
+      }
+      function randomCode() {
+        var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+        var s = "";
+        if (window.crypto && window.crypto.getRandomValues) {
+          var buf = new Uint8Array(10);
+          window.crypto.getRandomValues(buf);
+          for (var i = 0; i < buf.length; i++) s += chars[buf[i] % chars.length];
+        } else {
+          for (var j = 0; j < 10; j++) s += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return s;
+      }
+
+      /* ===== 8桁短縮コード =====
+         Base32×8文字＝40bitに、自分の番号・ボス・キャラ×3・役職の
+         「抽選結果そのもの」を直接詰める。名前と絞り込みはコードに含めない。
+         残りビットはランダムな埋め草＋4bitチェックサム（入力ミス検出用）。 */
+      var B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+      function checksum36(n) {
+        var sm = 0, t = n;
+        while (t > 0) { sm += t % 16; t = Math.floor(t / 16); }
+        return sm % 16;
+      }
+      /* v2：結果＋夜蝕者の禁止項目2つ（共通リストの番号）まで詰める */
+      function encodeShort(m, bossIdx, charIdxs, wolf, ngIdxs) {
+        var r2 = 0;
+        if (window.crypto && window.crypto.getRandomValues) {
+          var buf = new Uint8Array(1);
+          window.crypto.getRandomValues(buf);
+          r2 = buf[0] % 4;
+        } else { r2 = Math.floor(Math.random() * 4); }
+        var ng = (ngIdxs && ngIdxs.length === 2) ? ngIdxs : [63, 63];
+        var n = 2;
+        n = n * 4 + m;
+        n = n * 16 + bossIdx;
+        n = n * 16 + charIdxs[0];
+        n = n * 16 + charIdxs[1];
+        n = n * 16 + charIdxs[2];
+        n = n * 4 + wolf;
+        n = n * 64 + ng[0];
+        n = n * 64 + ng[1];
+        n = n * 4 + r2;
+        var total = n * 16 + checksum36(n);
+        var out = "";
+        for (var i = 0; i < 8; i++) { out = B32.charAt(total % 32) + out; total = Math.floor(total / 32); }
+        return out.slice(0, 4) + "-" + out.slice(4);
+      }
+      function decodeShort(raw) {
+        var st = String(raw).toUpperCase().replace(/[\s\-]/g, "")
+          .replace(/O/g, "0").replace(/[IL]/g, "1");
+        if (st.length !== 8) return null;
+        var total = 0;
+        for (var i = 0; i < 8; i++) {
+          var v = B32.indexOf(st.charAt(i));
+          if (v < 0) return null;
+          total = total * 32 + v;
+        }
+        var check = total % 16;
+        var n = Math.floor(total / 16);
+        if (checksum36(n) !== check) return null;
+        var ver = null, m, boss, c0, c1, c2, wolf, ng = null, tmp = n;
+        // v2として読む
+        var t2 = tmp;
+        t2 = Math.floor(t2 / 4);
+        var g1 = t2 % 64; t2 = Math.floor(t2 / 64);
+        var g0 = t2 % 64; t2 = Math.floor(t2 / 64);
+        var w2 = t2 % 4; t2 = Math.floor(t2 / 4);
+        var cc2 = t2 % 16; t2 = Math.floor(t2 / 16);
+        var cc1 = t2 % 16; t2 = Math.floor(t2 / 16);
+        var cc0 = t2 % 16; t2 = Math.floor(t2 / 16);
+        var bb = t2 % 16; t2 = Math.floor(t2 / 16);
+        var mm = t2 % 4; t2 = Math.floor(t2 / 4);
+        if (t2 === 2 && mm <= 2 && bb < BOSSES.length && cc0 < CHARS.length && cc1 < CHARS.length && cc2 < CHARS.length && w2 <= 2) {
+          ver = 2; m = mm; boss = bb; c0 = cc0; c1 = cc1; c2 = cc2; wolf = w2;
+          ng = (g0 < NG_ITEMS.length && g1 < NG_ITEMS.length && g0 !== g1) ? [g0, g1] : null;
+          return { m: m, boss: boss, chars: [c0, c1, c2], wolf: wolf, ng: ng };
+        }
+        // v1（旧コード）として読む
+        var t1 = Math.floor(tmp / 16384);
+        var w1 = t1 % 4; t1 = Math.floor(t1 / 4);
+        var d2 = t1 % 16; t1 = Math.floor(t1 / 16);
+        var d1 = t1 % 16; t1 = Math.floor(t1 / 16);
+        var d0 = t1 % 16; t1 = Math.floor(t1 / 16);
+        var b1 = t1 % 16; t1 = Math.floor(t1 / 16);
+        var m1 = t1 % 4; t1 = Math.floor(t1 / 4);
+        if (t1 !== 1 || m1 > 2 || b1 >= BOSSES.length ||
+            d0 >= CHARS.length || d1 >= CHARS.length || d2 >= CHARS.length || w1 > 2) return null;
+        return { m: m1, boss: b1, chars: [d0, d1, d2], wolf: w1, ng: null };
+      }
+
+      /* ===== DOM ===== */
+      var $ = function (id) { return document.getElementById(id); };
+      var warn = $("warn"), issueBtn = $("issueBtn");
+      var codesCard = $("codesCard"), codesList = $("codesList");
+      var codeInput = $("codeInput"), codeWarn = $("codeWarn"), openCodeBtn = $("openCodeBtn");
+      var resultCard = $("resultCard"), bossNameEl = $("bossName"),
+          bossRealEl = $("bossReal"), bossMetaEl = $("bossMeta"), partyEl = $("party"),
+          respinBtn = $("respinBtn"), resultSub = $("resultSub");
+      var overlay = $("overlay"), roleCard = $("roleCard"), roleFor = $("roleFor"),
+          roleTitle = $("roleTitle"), roleDesc = $("roleDesc"),
+          roleClose = $("roleClose"), countdownEl = $("countdown");
+
+      var current = null;      // {result, names}
+      var meIndex = null;      // 自分のプレイヤー番号（0〜2）
+      var closeTimer = null, countTimer = null;
+
+      function starStr(n) {
+        var s = "";
+        for (var i = 0; i < 5; i++) s += i < n ? "★" : "☆";
+        return s;
+      }
+      function bossLabel(b) {
+        if (b.deep) return bExp(b) + '<span class="sub2">' + L("高難度モード／夜の王は指定不可・ランダム／敵強化・深度で難度上昇", "Hard mode / Nightlord is random / stronger enemies") + "</span>";
+        return bExp(b) + '<span class="sub2">' + bName(b) + (b.final ? L("（ラスボス）", " (Final)") : "") + (b.dlc ? " (DLC)" : "") + L("／弱点：", " / Weak: ") + bWeak(b) + "</span>";
+      }
+      function charLabel(c) {
+        return cName(c) + (c.dlc ? '<span class="sub2">DLC</span>' : "");
+      }
+      /* ===== 候補の絞り込みチェックボックス ===== */
+      function buildChecks(containerId, items, labelFn) {
+        var box = $(containerId);
+        box.innerHTML = "";
+        items.forEach(function (item, i) {
+          var lab = document.createElement("label");
+          lab.className = "check-item";
+          var cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = true;
+          cb.value = String(i);
+          cb.className = "cand-check";
+          var txt = document.createElement("span");
+          txt.innerHTML = labelFn(item);
+          lab.appendChild(cb);
+          lab.appendChild(txt);
+          box.appendChild(lab);
+        });
+        return box;
+      }
+      var bossChecksEl = buildChecks("bossChecks", BOSSES, bossLabel);
+      var charChecksEl = buildChecks("charChecks", CHARS, charLabel);
+
+      function selectedIndices(container) {
+        var out = [];
+        var cbs = container.querySelectorAll(".cand-check");
+        for (var i = 0; i < cbs.length; i++) if (cbs[i].checked) out.push(Number(cbs[i].value));
+        return out;
+      }
+      function setAll(container, on) {
+        var cbs = container.querySelectorAll(".cand-check");
+        for (var i = 0; i < cbs.length; i++) cbs[i].checked = on;
+        updateCounts();
+      }
+      function updateCounts() {
+        var bn = selectedIndices(bossChecksEl).length;
+        var cn = selectedIndices(charChecksEl).length;
+        var bc = $("bossCount"), cc = $("charCount");
+        bc.textContent = bn + " / " + BOSSES.length + L(" 体を選択中", " selected");
+        cc.textContent = cn + " / " + CHARS.length + L(" 人を選択中", " selected");
+        bc.classList.toggle("ng", bn < 1);
+        cc.classList.toggle("ng", cn < 1);
+      }
+      bossChecksEl.addEventListener("change", updateCounts);
+      charChecksEl.addEventListener("change", updateCounts);
+      $("bossAll").addEventListener("click", function () { setAll(bossChecksEl, true); });
+      $("bossNone").addEventListener("click", function () { setAll(bossChecksEl, false); });
+      $("charAll").addEventListener("click", function () { setAll(charChecksEl, true); });
+      $("charNone").addEventListener("click", function () { setAll(charChecksEl, false); });
+      updateCounts();
+
+      /* 候補一覧 */
+      function renderPools() {
+        $("bossPool").innerHTML = BOSSES.map(function (b) {
+          if (b.deep) return "<li><b>" + bExp(b) + "</b>" + L("（高難度モード）", " (Hard mode)") + "</li>";
+          return "<li><b>" + bExp(b) + "</b> (" + bName(b) + ")" + (b.dlc ? " (DLC)" : "") + "</li>";
+        }).join("");
+        $("charPool").innerHTML = CHARS.map(function (c) {
+          return "<li><b>" + cName(c) + "</b>" + (c.dlc ? " (DLC)" : "") + "</li>";
+        }).join("");
+        var both = '<span class="badge both">' + L("両モードで出る", "Both modes") + "</span>";
+        var only = '<span class="badge normal-only">' + L("通常抽選のみ", "Standard Draw only") + "</span>";
+        $("ngPool").innerHTML = NG_ITEMS.map(function (g, gi) {
+          var excluded = NG_YASHOKU_EXCLUDED.indexOf(g) >= 0;
+          return "<li>" + ngItemText(gi) + (excluded ? only : both) + "</li>";
+        }).join("") + NG_NORMAL_ONLY.map(function (g, oi) {
+          return "<li>" + (LANG === "en" ? NG_NORMAL_ONLY_EN[oi] : g) + only + "</li>";
+        }).join("");
+      }
+      renderPools();
+
+      /* ===== ホスト：専用コード発行 ===== */
+      function copyCode(input, btn) {
+        function done() {
+          var old = btn.textContent;
+          btn.textContent = "コピー済み";
+          setTimeout(function () { btn.textContent = old; }, 1600);
+        }
+        function fallback() {
+          input.focus();
+          input.select();
+          try { document.execCommand("copy"); done(); } catch (e) { /* 選択状態のまま手動コピーを促す */ }
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(input.value).then(done, fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      issueBtn.addEventListener("click", function () {
+        var bossSel = selectedIndices(bossChecksEl);
+        var charSel = selectedIndices(charChecksEl);
+        if (bossSel.length < 1) {
+          warn.textContent = "ボス候補を最低1体選んでください。";
+          $("bossChecks").scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        if (charSel.length < 1) {
+          warn.textContent = "キャラ候補を最低1人選んでください（現在 " + charSel.length + " 人）。";
+          $("charChecks").scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        var ngIdxs = drawNg(NG_YASHOKU_INDICES, 2).map(function (p) { return NG_YASHOKU_INDICES[p]; });
+        var code = randomCode();
+        var drawn = drawResult(code, bossSel, charSel);
+        var bossIdx = BOSSES.indexOf(drawn.boss);
+        var charIdxs = drawn.chars.map(function (c) { return CHARS.indexOf(c); });
+        warn.textContent = "";
+        codesList.innerHTML = "";
+        [0, 1, 2].forEach(function (i) {
+          // 8桁コードに抽選結果そのものと自分の番号を詰める（絞り込みは含めない）
+          var personalCode = encodeShort(i, bossIdx, charIdxs, drawn.wolf, ngIdxs);
+          var row = document.createElement("div");
+          row.className = "link-row";
+          var label = document.createElement("div");
+          label.className = "lname";
+          var slot = document.createElement("span");
+          slot.className = "slot-no";
+          slot.textContent = "PLAYER " + (i + 1);
+          label.appendChild(slot);
+          var flex = document.createElement("div");
+          flex.className = "link-flex";
+          var input = document.createElement("input");
+          input.type = "text";
+          input.readOnly = true;
+          input.value = personalCode;
+          input.setAttribute("aria-label", "PLAYER " + (i + 1) + " の専用コード");
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn";
+          btn.textContent = "コピー";
+          btn.addEventListener("click", function () { copyCode(input, btn); });
+          input.addEventListener("focus", function () { input.select(); });
+          flex.appendChild(input);
+          flex.appendChild(btn);
+          row.appendChild(label);
+          row.appendChild(flex);
+          codesList.appendChild(row);
+        });
+        codesCard.classList.add("show");
+        codesCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      /* ===== プレイヤー：専用コードを入力したとき ===== */
+      function tryOpenCode() {
+        var raw = extractCode(codeInput.value);
+        if (!raw) {
+          codeWarn.textContent = "コードを入力してください。ホストから受け取った8桁の専用コードを入力してください。";
+          codeInput.focus();
+          return;
+        }
+        // 8桁短縮コード
+        var short = decodeShort(raw);
+        if (short) {
+          codeWarn.textContent = "";
+          startShortMode(short);
+          return;
+        }
+        // 旧形式の長いコードも読み取り可能
+        var payload = null;
+        try { payload = decodePayload(raw); } catch (e) { payload = null; }
+        if (!payload || typeof payload.c !== "string" || !payload.c ||
+            !(payload.m === 0 || payload.m === 1 || payload.m === 2)) {
+          codeWarn.textContent = "コードが正しくありません。ホストから受け取った8桁コードを、そのまま全部入力してください。";
+          return;
+        }
+        codeWarn.textContent = "";
+        startPlayerMode(payload);
+      }
+      openCodeBtn.addEventListener("click", tryOpenCode);
+      codeInput.addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); tryOpenCode(); }
+      });
+
+      function showResultUI(youLabel, names) {
+        $("hostCard").style.display = "none";
+        $("howto").style.display = "none";
+        $("entryCard").style.display = "none";
+        codesCard.classList.remove("show");
+        $("lead").textContent = youLabel + " の専用画面です。全員のキャラと共通のボスが見え、役職はあなたの分だけが表示されます。";
+        resultSub.textContent = youLabel + " 専用の結果です。ボスは全員共通、キャラは全員分表示され、役職はあなたの分だけ表示されます。";
+      }
+
+      function startShortMode(d) {
+        var names = ["プレイヤー1", "プレイヤー2", "プレイヤー3"];
+        meIndex = d.m;
+        var result = {
+          boss: BOSSES[d.boss],
+          chars: d.chars.map(function (ci) { return CHARS[ci]; }),
+          wolf: d.wolf
+        };
+        current = { result: result, names: names, ng: d.ng || null };
+        showResultUI("PLAYER " + (meIndex + 1) + "（あなた）", names);
+        runRoulette(result, names);
+      }
+
+      function startPlayerMode(payload) {
+        var names = [];
+        for (var i = 0; i < 3; i++) {
+          var v = payload.n && payload.n[i] ? String(payload.n[i]).slice(0, 24) : "";
+          names.push(v || "プレイヤー" + (i + 1));
+        }
+        meIndex = payload.m;
+        var result = drawResult(String(payload.c), payload.b, payload.ch);
+        current = { result: result, names: names, ng: null };
+        showResultUI(names[meIndex] + " さん", names);
+        runRoulette(result, names);
+      }
+
+      function runRoulette(result, names) {
+        respinBtn.classList.remove("show");
+        resultCard.classList.add("show");
+        partyEl.innerHTML = "";
+        bossRealEl.textContent = "";
+        bossMetaEl.innerHTML = "";
+        bossNameEl.classList.add("spinning");
+
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var duration = reduce ? 60 : 1900;
+        var start = Date.now();
+
+        function tick() {
+          var elapsed = Date.now() - start;
+          var b = BOSSES[Math.floor(Math.random() * BOSSES.length)];
+          bossNameEl.textContent = bExp(b);
+          if (elapsed < duration) {
+            // 終盤ほどゆっくりに
+            var remain = duration - elapsed;
+            var delay = remain < 500 ? 150 : remain < 1000 ? 85 : 45;
+            setTimeout(tick, delay);
+          } else {
+            bossNameEl.classList.remove("spinning");
+            bossNameEl.textContent = bExp(result.boss);
+            if (result.boss.deep) {
+              bossRealEl.innerHTML = L("高難度モード <b>深き夜</b> ― 夜の王はランダム（指定不可）", "Hard mode <b>Deep of Night</b> - the Nightlord is random");
+              bossMetaEl.innerHTML =
+                '<span class="chip">' + L("難易度", "Difficulty") + ' <span class="star">' + starStr(result.boss.stars) + "</span></span>" +
+                '<span class="chip">' + L("敵強化／深度で難度上昇", "Stronger enemies / depth raises difficulty") + "</span>" +
+                '<span class="chip">' + L("深き夜", "Deep of Night") + "</span>";
+            } else {
+              bossRealEl.innerHTML = L("夜の王 ", "Nightlord ") + "<b>" + bName(result.boss) + "</b>" +
+                (result.boss.final ? L(" ― ラスボス", " - Final boss") : "") +
+                (result.boss.dlc ? L(" ― DLCボス", " - DLC boss") : "");
+              bossMetaEl.innerHTML =
+                '<span class="chip">' + L("難易度", "Difficulty") + ' <span class="star">' + starStr(result.boss.stars) + "</span></span>" +
+                '<span class="chip">' + L("弱点", "Weakness") + " <b>" + bWeak(result.boss) + "</b></span>" +
+                (result.boss.dlc ? '<span class="chip">DLC</span>' : "");
+            }
+            revealMembers(result, names);
+          }
+        }
+        tick();
+        resultCard.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      }
+
+      respinBtn.addEventListener("click", function () {
+        if (current) runRoulette(current.result, current.names);
+      });
+
+      function revealMembers(result, names) {
+        partyEl.innerHTML = "";
+        result.chars.forEach(function (c, i) {
+          var div = document.createElement("div");
+          if (i === meIndex) {
+            div.className = "member me";
+            div.innerHTML =
+              '<div class="who">PLAYER ' + (i + 1) + "（あなた）</div>" +
+              '<div class="pname"></div>' +
+              '<div class="char">' + cName(c) + (c.dlc ? "<small>DLC</small>" : "") + "</div>" +
+              '<div class="trait">' + cTrait(c) + "</div>" +
+              '<button type="button" class="btn role-btn">' + L("自分の役職を確認する", "Check your role") + '</button>' +
+              '<div class="role-state"></div>';
+            div.querySelector(".pname").textContent = names[i];
+            div.querySelector(".role-btn").addEventListener("click", function () {
+              openRole(i);
+            });
+          } else {
+            div.className = "member";
+            div.innerHTML =
+              '<div class="who">PLAYER ' + (i + 1) + "</div>" +
+              '<div class="pname"></div>' +
+              '<div class="char">' + cName(c) + (c.dlc ? "<small>DLC</small>" : "") + "</div>" +
+              '<div class="trait">' + cTrait(c) + "</div>" +
+              '<div class="role-state">' + L("役職は本人の専用コードでのみ確認できます", "Roles can only be checked with each player's own code") + '</div>';
+            div.querySelector(".pname").textContent = names[i];
+          }
+          partyEl.appendChild(div);
+          setTimeout(function () { div.classList.add("revealed"); }, 120 + i * 260);
+        });
+        setTimeout(function () { respinBtn.classList.add("show"); }, 120 + 3 * 260);
+      }
+
+      /* ===== 役職の個別確認 ===== */
+      function openRole(i) {
+        if (!current) return;
+        var isWolf = current.result.wolf === i;
+        roleFor.textContent = LANG === "en" ? current.names[i] + ", your role is..." : current.names[i] + " さん、あなたの役職は…";
+        roleCard.classList.toggle("is-wolf", isWolf);
+        roleCard.classList.toggle("is-safe", !isWolf);
+        roleTitle.textContent = isWolf ? L("夜蝕者", "Night-Corrupted") : L("夜渡り", "Nightfarer");
+        roleDesc.textContent = isWolf
+          ? L("あなたは夜に蝕まれたもの――夜蝕者です。味方のふりをしながら、遠征を静かに失敗へ導いてください。正体がバレないように。",
+              "You are the Night-Corrupted. Pretend to be an ally while quietly steering the expedition to failure. Don't get caught.")
+          : L("あなたは夜蝕者ではありません。仲間と協力して夜の王を討ちましょう。ただし、3人のうち1人は夜に蝕まれたもの――夜蝕者です…。",
+              "You are not the Night-Corrupted. Work with your team to defeat the Nightlord. But one of the three is Night-Corrupted...");
+        var roleNgEl = $("roleNg"), roleNgList = $("roleNgList");
+        if (isWolf && current.ng && current.ng.length === 2) {
+          roleNgList.innerHTML = "";
+          current.ng.forEach(function (gi) {
+            var li = document.createElement("li");
+            li.textContent = ngItemText(gi);
+            roleNgList.appendChild(li);
+          });
+          roleNgEl.style.display = "block";
+        } else {
+          roleNgEl.style.display = "none";
+        }
+        overlay.classList.add("open");
+        var myMember = partyEl.querySelectorAll(".member")[i];
+        var stateEl = myMember ? myMember.querySelector(".role-state") : null;
+        if (stateEl) stateEl.textContent = L("役職を確認済み", "Role checked");
+
+        clearInterval(countTimer); clearTimeout(closeTimer);
+        var remain = 10;
+        countdownEl.textContent = L("この画面は ", "This screen closes in ") + remain + L(" 秒で自動的に閉じます", " seconds");
+        countTimer = setInterval(function () {
+          remain--;
+          if (remain <= 0) { closeRole(); return; }
+          countdownEl.textContent = L("この画面は ", "This screen closes in ") + remain + L(" 秒で自動的に閉じます", " seconds");
+        }, 1000);
+        closeTimer = setTimeout(closeRole, 10000);
+        roleClose.focus();
+      }
+      function closeRole() {
+        overlay.classList.remove("open");
+        countdownEl.textContent = "";
+        clearInterval(countTimer); clearTimeout(closeTimer);
+      }
+      roleClose.addEventListener("click", closeRole);
+      overlay.addEventListener("click", function (e) { if (e.target === overlay) closeRole(); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && overlay.classList.contains("open")) closeRole();
+      });
+
+      /* ===== モード切り替え ===== */
+      var normalModeEl = $("normalMode"), yashokuModeEl = $("yashokuMode");
+      var currentMode = "normal";
+      function setMode(mode) {
+        currentMode = mode;
+        var isNormal = mode === "normal";
+        normalModeEl.style.display = isNormal ? "" : "none";
+        yashokuModeEl.style.display = isNormal ? "none" : "";
+        $("modeNormalBtn").classList.toggle("active", isNormal);
+        $("modeYashokuBtn").classList.toggle("active", !isNormal);
+        $("lead").textContent = isNormal
+          ? L("通常抽選です。コード不要で、その場でボスと全員のキャラを抽選し、すべて公開表示します。縛りありなら全54種から1人3個ずつ個別に配ります。",
+              "Standard Draw: no code needed. The boss and everyone's characters are drawn on the spot and shown to all. With challenges on, each player gets 3 personal bans drawn from all 54.")
+          : L("夜蝕者抽選（人狼）です。ホストが8桁の専用コードを発行し、各人は自分のコードを入力すると全員のキャラが見え、役職と夜蝕者の禁止項目（バレにくい38種から2個）は本人にしか見えません。",
+              "Night-Corrupted Draw (werewolf): the host issues 8-digit codes. Enter yours to see everyone's characters; your role and the Night-Corrupted player's 2 secret bans (from 38 hard-to-spot ones) are visible only to their owner.");
+      }
+      $("modeNormalBtn").addEventListener("click", function () { setMode("normal"); });
+      $("modeYashokuBtn").addEventListener("click", function () { setMode("yashoku"); });
+
+      /* ===== 通常モード ===== */
+      var nBossChecksEl = buildChecks("nBossChecks", BOSSES, bossLabel);
+      var nCharChecksEl = buildChecks("nCharChecks", CHARS, charLabel);
+      function nUpdateCounts() {
+        var bn = selectedIndices(nBossChecksEl).length;
+        var cn = selectedIndices(nCharChecksEl).length;
+        $("nBossCount").textContent = bn + " / " + BOSSES.length + L(" 体を選択中", " selected");
+        $("nCharCount").textContent = cn + " / " + CHARS.length + L(" 人を選択中", " selected");
+        $("nBossCount").classList.toggle("ng", bn < 1);
+        $("nCharCount").classList.toggle("ng", cn < 1);
+      }
+      nBossChecksEl.addEventListener("change", nUpdateCounts);
+      nCharChecksEl.addEventListener("change", nUpdateCounts);
+      $("nBossAll").addEventListener("click", function () { setAll(nBossChecksEl, true); nUpdateCounts(); });
+      $("nBossNone").addEventListener("click", function () { setAll(nBossChecksEl, false); nUpdateCounts(); });
+      $("nCharAll").addEventListener("click", function () { setAll(nCharChecksEl, true); nUpdateCounts(); });
+      $("nCharNone").addEventListener("click", function () { setAll(nCharChecksEl, false); nUpdateCounts(); });
+      nUpdateCounts();
+
+      var nNgCount = 0;
+      $("nNgSeg").addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest("button[data-n]") : null;
+        if (!btn) return;
+        nNgCount = Number(btn.getAttribute("data-n"));
+        var btns = $("nNgSeg").querySelectorAll("button");
+        for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("active", btns[i] === btn);
+      });
+
+      var nCurrent = null;
+      function nDraw() {
+        var bossSel = selectedIndices(nBossChecksEl);
+        var charSel = selectedIndices(nCharChecksEl);
+        var w = $("nWarn");
+        if (bossSel.length < 1) { w.textContent = L("ボス候補を最低1体選んでください。", "Select at least 1 boss."); return null; }
+        if (charSel.length < 1) { w.textContent = L("キャラ候補を最低1人選んでください。", "Select at least 1 character."); return null; }
+        w.textContent = "";
+        var boss = BOSSES[bossSel[Math.floor(Math.random() * bossSel.length)]];
+        var chars = [];
+        for (var k = 0; k < 3; k++) chars.push(CHARS[charSel[Math.floor(Math.random() * charSel.length)]]);
+        var ngsPer = [];
+        if (nNgCount > 0) {
+          var nine = drawNg(NG_NORMAL_POOL, 9);
+          for (var pi = 0; pi < 3; pi++) {
+            ngsPer.push(nine.slice(pi * 3, pi * 3 + 3).map(function (poolIdx) {
+              var isWeapon = poolIdx === NG_ITEMS.length;
+              return { p: poolIdx, w: isWeapon ? Math.floor(Math.random() * WEAPON_TYPES.length) : null };
+            }));
+          }
+        }
+        return { boss: boss, chars: chars, ngsPer: ngsPer };
+      }
+      function nRun() {
+        var r = nDraw();
+        if (!r) return;
+        nCurrent = r;
+        var card = $("nResultCard");
+        card.style.display = "block";
+        var nameEl = $("nBossName"), realEl = $("nBossReal"), metaEl = $("nBossMeta"), party = $("nParty"), ngArea = $("nNgArea");
+        party.innerHTML = ""; realEl.textContent = ""; metaEl.innerHTML = ""; ngArea.innerHTML = "";
+        nameEl.classList.add("spinning");
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var duration = reduce ? 60 : 1500, start = Date.now();
+        function tick() {
+          var elapsed = Date.now() - start;
+          nameEl.textContent = bExp(BOSSES[Math.floor(Math.random() * BOSSES.length)]);
+          if (elapsed < duration) {
+            var remain = duration - elapsed;
+            setTimeout(tick, remain < 500 ? 150 : remain < 1000 ? 85 : 45);
+          } else {
+            nameEl.classList.remove("spinning");
+            nameEl.textContent = bExp(r.boss);
+            if (r.boss.deep) {
+              realEl.innerHTML = L("高難度モード <b>深き夜</b> ― 夜の王はランダム（指定不可）", "Hard mode <b>Deep of Night</b> - the Nightlord is random");
+              metaEl.innerHTML = '<span class="chip">' + L("難易度", "Difficulty") + ' <span class="star">' + starStr(r.boss.stars) + '</span></span><span class="chip">' + L("敵強化／深度で難度上昇", "Stronger enemies / depth raises difficulty") + '</span><span class="chip">' + L("深き夜", "Deep of Night") + '</span>';
+            } else {
+              realEl.innerHTML = L("夜の王 ", "Nightlord ") + "<b>" + bName(r.boss) + "</b>" + (r.boss.final ? L(" ― ラスボス", " - Final boss") : "") + (r.boss.dlc ? L(" ― DLCボス", " - DLC boss") : "");
+              metaEl.innerHTML = '<span class="chip">' + L("難易度", "Difficulty") + ' <span class="star">' + starStr(r.boss.stars) + '</span></span><span class="chip">' + L("弱点", "Weakness") + ' <b>' + bWeak(r.boss) + "</b></span>" + (r.boss.dlc ? '<span class="chip">DLC</span>' : "");
+            }
+            r.chars.forEach(function (c, i) {
+              var div = document.createElement("div");
+              div.className = "member";
+              var html = '<div class="who">PLAYER ' + (i + 1) + '</div><div class="char">' + cName(c) + (c.dlc ? "<small>DLC</small>" : "") + '</div><div class="trait">' + cTrait(c) + "</div>";
+              if (r.ngsPer && r.ngsPer[i] && r.ngsPer[i].length) {
+                html += '<div class="p-ng"><div class="p-ng-title">' + L("この人の禁止項目（3個）", "This player's bans (3)") + '</div><ul>';
+                r.ngsPer[i].forEach(function (g, gi) {
+                  html += '<li><span class="ng-no">' + L("禁止 ", "BAN ") + (gi + 1) + "</span>" + ngPoolText(g.p, g.w) + "</li>";
+                });
+                html += "</ul></div>";
+              }
+              div.innerHTML = html;
+              party.appendChild(div);
+              setTimeout(function () { div.classList.add("revealed"); }, 120 + i * 260);
+            });
+            if (r.ngsPer && r.ngsPer.length) {
+              var ngNote = document.createElement("p");
+              ngNote.className = "note";
+              ngNote.textContent = L("縛りプレイ中です。禁止項目は全員共通ではなく、1人3個ずつ個別です。自分のカードの3個だけを守ってください。", "Challenge run: bans are NOT shared - each player has their own 3. Follow only the 3 in your own card.");
+              ngArea.appendChild(ngNote);
+            }
+          }
+        }
+        tick();
+        card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      }
+      $("nSpinBtn").addEventListener("click", nRun);
+      $("nRespinBtn").addEventListener("click", nRun);
+
+      /* ===== 言語切り替え（日本語／英語） ===== */
+      function setT(id, ja, en) { var e = $(id); if (e) e.textContent = L(ja, en); }
+      function setH(id, ja, en) { var e = $(id); if (e) e.innerHTML = L(ja, en); }
+      function setLegend(id, ja, en) { var e = $(id); if (e && e.firstChild) e.firstChild.textContent = L(ja, en); }
+      function setQ(sel, ja, en) { var e = document.querySelector(sel); if (e) e.textContent = L(ja, en); }
+      function updateCheckLabels() {
+        [[bossChecksEl, BOSSES, bossLabel], [charChecksEl, CHARS, charLabel],
+         [nBossChecksEl, BOSSES, bossLabel], [nCharChecksEl, CHARS, charLabel]].forEach(function (cfg) {
+          var items = cfg[0].querySelectorAll(".check-item");
+          for (var i = 0; i < items.length && i < cfg[1].length; i++) {
+            var span = items[i].querySelector("span");
+            if (span) span.innerHTML = cfg[2](cfg[1][i]);
+          }
+        });
+      }
+      function applyLang() {
+        document.documentElement.lang = LANG === "en" ? "en" : "ja";
+        document.title = L("夜渡り抽選", "Nightfarer Draw");
+        $("langToggle").textContent = LANG === "en" ? "🌐 日本語" : "🌐 English";
+        setT("pageTitle", "夜渡り抽選", "Nightfarer Draw");
+        setH("modeNormalBtn", "通常抽選<small>全員に公開／縛りは1人3個ずつ個別</small>", "Standard Draw<small>Open to all / 3 personal bans each</small>");
+        setH("modeYashokuBtn", "夜蝕者抽選<small>人狼／縛りは夜蝕者だけに秘密で2個</small>", "Night-Corrupted Draw<small>Werewolf / 2 secret bans for the Corrupted only</small>");
+        setH("modeCompare",
+          '<div class="mc yotei"><b class="mc-title">通常抽選の縛り ― 全54種・1人3個ずつ・全員に公開</b>全員共通ではありません。PLAYER 1〜3それぞれに別々の禁止項目を3個ずつ配ります。<ul><li><b>全54種</b>から出ます（ジャンプ禁止・ダッシュ禁止など見れば分かるもの、武器種縛り、合流禁止も含む）</li><li>キャラと一緒に<b>全員分をこの画面に公開</b>します</li></ul></div><div class="mc yashoku"><b class="mc-title">夜蝕者抽選の縛り ― 38種だけ・夜蝕者だけ・秘密</b>縛りを持つのは夜蝕者1人だけです。他の2人には配られません。<ul><li><b>バレにくい38種だけ</b>から2個（ジャンプ禁止など見れば分かる14種＋通常抽選専用2種は出ません）</li><li><b>夜蝕者本人にしか見えません</b>（専用コードの役職画面でのみ表示）</li></ul></div>',
+          '<div class="mc yotei"><b class="mc-title">Standard Draw bans - All 54 / 3 per player / Open to all</b>NOT shared. Each of PLAYER 1-3 gets their own 3 different bans.<ul><li>Drawn from <b>all 54</b> (including obvious ones like No Jumping / No Sprinting, the weapon-type challenge, and No Regrouping)</li><li>Shown <b>openly on this screen</b> with everyone\'s characters</li></ul></div><div class="mc yashoku"><b class="mc-title">Night-Corrupted Draw bans - Only 38 / Corrupted only / Secret</b>Only the one Night-Corrupted player has bans. The other two get none.<ul><li>Only <b>38 hard-to-spot bans</b>, 2 of them (the 14 obvious ones + 2 Draw-only ones never appear)</li><li>Visible <b>only to the Corrupted player</b> (on the role screen of their own code)</li></ul></div>');
+        setT("nSetupH", "通常抽選", "Standard Draw");
+        setT("nSetupSub", "コードは不要です。その場でボスと PLAYER 1〜3 全員のキャラを抽選します。結果は全員分この画面に表示されるので、画面を見せ合う・共有するだけで使えます。キャラの重複ありです。",
+          "No code needed. Draw the boss and characters for PLAYER 1-3 on the spot. Everything is shown on this screen, so just share the screen. Duplicate characters are possible.");
+        setLegend("nBossFilterH", "ボス候補の絞り込み", "Boss pool");
+        setLegend("nCharFilterH", "キャラ候補の絞り込み", "Character pool");
+        setLegend("bossFilterH", "ボス候補の絞り込み", "Boss pool");
+        setLegend("charFilterH", "キャラ候補の絞り込み", "Character pool");
+        setLegend("nNgH", "縛りプレイ（禁止項目）― 通常抽選用：全54種・1人3個ずつ", "Challenge bans - Standard Draw only: all 54, 3 per player");
+        setH("nNgNote", "縛りありにすると、<b>全員共通ではなく、PLAYER 1〜3それぞれに別々の禁止項目を3個ずつ</b>配ります（合計9個・重複なし）。使うのは<b>全54種</b>で、ジャンプ禁止・ダッシュ禁止など見れば分かるもの、武器種縛り、合流禁止も含みます。各人の禁止項目は、その人のキャラカードの中に公開表示されます。※夜蝕者抽選ではこの54種は使わず、バレにくい38種だけを夜蝕者に秘密で配ります。",
+          "With challenges on, bans are <b>NOT shared: each of PLAYER 1-3 gets their own 3 bans</b> (9 total, no duplicates), drawn from <b>all 54</b> - including obvious ones like No Jumping / No Sprinting, the weapon-type challenge and No Regrouping. Each player's bans are shown inside their character card. Note: Night-Corrupted Draw does not use these 54; it secretly gives only 38 hard-to-spot bans to the Corrupted player.");
+        setT("nNgSegLabel", "縛り（禁止項目）", "Challenge bans");
+        var segBtns = $("nNgSeg").querySelectorAll("button");
+        if (segBtns[0]) segBtns[0].textContent = L("なし（通常の抽選）", "Off (plain draw)");
+        if (segBtns[1]) segBtns[1].textContent = L("あり（1人3個ずつ個別）", "On (3 per player)");
+        ["nBossAll", "bossAll", "nCharAll", "charAll"].forEach(function (id) { setT(id, "すべて選ぶ", "Select all"); });
+        ["nBossNone", "bossNone", "nCharNone", "charNone"].forEach(function (id) { setT(id, "すべて外す", "Clear all"); });
+        var notes = document.querySelectorAll(".filter-note");
+        [0, 3].forEach(function (i) { if (notes[i]) notes[i].textContent = L("チェックしたボスだけから抽選します（最低1体）。", "Only checked bosses are drawn (at least 1)."); });
+        [1, 4].forEach(function (i) { if (notes[i]) notes[i].textContent = L("チェックしたキャラだけから、重複ありで3人に割り当てます（最低1人）。", "Only checked characters are assigned to the 3 players, duplicates allowed (at least 1)."); });
+        setT("nSpinBtn", "ルーレットを回す", "Spin the roulette");
+        setT("nResultH", "今回の出撃（通常抽選）", "This Expedition (Standard Draw)");
+        setT("nResultSub", "ボスと全員のキャラはすべて公開情報です。縛りありの場合は、各人の禁止項目（1人3個ずつ）がその人のカードの中に公開表示されます。全員でこの画面を見て確認してください。",
+          "The boss and everyone's characters are public. With challenges on, each player's 3 bans are shown inside their own card. Check this screen together.");
+        setT("nRespinBtn", "もう一度回す", "Spin again");
+        var caps = document.querySelectorAll("[data-cap]");
+        for (var ci = 0; ci < caps.length; ci++) caps[ci].textContent = L("― 夜の王 ―", "- Nightlord -");
+        var steps = document.querySelectorAll("#howto .step");
+        if (steps[0]) steps[0].innerHTML = '<span class="no">1</span><b>' + L("ホストがコードを発行", "Host issues codes") + "</b>" + L("ホストが専用コードを発行する。", "The host issues the personal codes.");
+        if (steps[1]) steps[1].innerHTML = '<span class="no">2</span><b>' + L("コードを各自に渡す", "Send each code privately") + "</b>" + L("3つの8桁コードを、それぞれ本人にだけ送る。", "Send each of the three 8-digit codes only to its owner.");
+        if (steps[2]) steps[2].innerHTML = '<span class="no">3</span><b>' + L("自分のコードを入力", "Enter your code") + "</b>" + L("自分の8桁コードを入れると、ボス（全員共通）と全員のキャラが表示され、役職は自分の分だけが表示される。", "Enter your 8-digit code to see the shared boss and everyone's characters. Only your own role is shown.");
+        setT("entryH", "自分のコードを開く", "Open your code");
+        setQ("#entryCard .sub", "ホストから受け取った8桁の専用コードを入力すると、全員のキャラが表示され、役職はあなたの分だけが表示されます。ボスは全員共通です。",
+          "Enter the 8-digit personal code from your host to see everyone's characters. Only your role is shown. The boss is shared.");
+        var codeLabel = document.querySelector('label[for="codeInput"]');
+        if (codeLabel) codeLabel.textContent = L("専用コード（8桁）", "Personal code (8 digits)");
+        $("codeInput").placeholder = L("例：AB3D-EF7H", "e.g. AB3D-EF7H");
+        setT("openCodeBtn", "自分の結果を見る", "View my result");
+        setT("setupH", "ホスト：出撃の準備", "Host: Prepare the expedition");
+        setQ("#hostCard .sub", "必要ならボス候補とキャラ候補を絞ってから発行すると、PLAYER 1〜3 それぞれに8桁の専用コードが3つ作られます。抽選結果（ボス・全員のキャラ・役職）はコードに直接入っており、役職は本人の分だけが表示されます。あわせて、夜蝕者には禁止項目（縛り）が2つ秘密の課題として配られます（夜蝕者本人にしか見えません）。夜蝕者抽選で出るのはバレにくい38種だけです。ジャンプ禁止・ダッシュ禁止・回避禁止など見れば分かる14種と、武器種縛り・合流禁止の2種（通常抽選専用）は夜蝕者抽選では出ません。通常抽選では逆に全54種から1人3個ずつ全員に配ります。守り切ってバレなければ夜蝕者の勝ちです。",
+          "Optionally narrow the boss/character pools, then issue: three 8-digit codes are created for PLAYER 1-3. The draw (boss, everyone's characters, roles) is packed into each code, and each role is shown only to its owner. The Night-Corrupted player also secretly receives 2 bans, drawn only from 38 hard-to-spot ones: the 14 obvious ones (No Jumping, No Sprinting, No Dodging...) and the 2 Draw-only ones (weapon-type challenge, No Regrouping) never appear in this mode. In Standard Draw, by contrast, all 54 are used, 3 per player for everyone. If the Corrupted player obeys both bans without being found out, they win.");
+        setT("issueBtn", "専用コードを発行する", "Issue personal codes");
+        setQ("#hostCard .note", "発行するたびに新しい組み合わせになります。次の試合は、もう一度発行し直してください。コードは8桁なので、コピーしてそのまま本人に送れます。",
+          "Every issue creates a new combination. Issue again for the next match. Codes are 8 digits - just copy and send each one to its owner.");
+        setT("codesH", "各自の専用コード", "Personal codes");
+        setQ("#codesCard .sub", "各コードは本人のものだけを渡してください。この画面には結果（ボス・キャラ・役職）は表示されません。ホスト自身も、自分のコードを上部の入力欄に入れて確認してください。",
+          "Give each code only to its owner. Results (boss, characters, roles) are not shown on this screen. The host should also enter their own code above to check it.");
+        setT("resultH", "今回の出撃", "This Expedition");
+        setT("respinBtn", "もう一度回す（結果は同じ）", "Spin again (same result)");
+        setQ("#resultCard .note", "キャラは全員分表示されています。他のプレイヤーの役職はこの画面には表示されません。役職は各自が自分の専用コードで確認してください。",
+          "Everyone's characters are shown. Other players' roles are not shown here - each player checks their role with their own code.");
+        setT("toHost", "新しい部屋を作る（ホスト画面へ）", "Create a new room (host screen)");
+        setQ(".pool h2", "候補一覧", "Pools");
+        var poolH3 = document.querySelectorAll(".pool h3");
+        if (poolH3[0]) poolH3[0].textContent = L("夜の王（本編8体＋DLC2体＋深き夜）", "Nightlords (8 base + 2 DLC + Deep of Night)");
+        if (poolH3[1]) poolH3[1].textContent = L("夜渡り（10人）", "Nightfarers (10)");
+        if (poolH3[2]) poolH3[2].textContent = L("禁止項目（縛り）― 通常抽選：全54種／夜蝕者抽選：バレにくい38種だけ", "Bans - Standard Draw: all 54 / Night-Corrupted Draw: only 38 hard-to-spot ones");
+        setQ("footer", "ELDEN RING NIGHTREIGN の非公式ファンツールです。", "Unofficial fan tool for ELDEN RING NIGHTREIGN.");
+        var roleNgDivs = document.querySelectorAll("#roleNg div");
+        if (roleNgDivs[0]) roleNgDivs[0].textContent = L("あなたの禁止項目（他の人には見せないこと）", "Your bans (do not show anyone)");
+        if (roleNgDivs[1]) roleNgDivs[1].textContent = L("この2つを最後まで破らず、しかも正体がバレなければあなたの勝ちです。破りそうになったら、理由をつけてごまかしてください。",
+          "Obey both bans to the end without being found out and you win. If you are about to break one, make up an excuse.");
+        setT("roleClose", "確認したので閉じる", "Got it - close");
+        updateCheckLabels();
+        renderPools();
+        updateCounts();
+        if (typeof nUpdateCounts === "function") nUpdateCounts();
+        setMode(currentMode);
+        // 表示中の通常抽選の結果も言語に合わせて描き直す（キャラ名・特性・禁止項目）
+        if (nCurrent && $("nResultCard").style.display !== "none") {
+          var cards = $("nParty").querySelectorAll(".member");
+          nCurrent.chars.forEach(function (c, i) {
+            var card = cards[i]; if (!card) return;
+            var ch = card.querySelector(".char"); if (ch) ch.innerHTML = cName(c) + (c.dlc ? "<small>DLC</small>" : "");
+            var tr = card.querySelector(".trait"); if (tr) tr.textContent = cTrait(c);
+            if (nCurrent.ngsPer && nCurrent.ngsPer[i]) {
+              var lis = card.querySelectorAll(".p-ng li");
+              nCurrent.ngsPer[i].forEach(function (g, gi) {
+                if (lis[gi]) lis[gi].innerHTML = '<span class="ng-no">' + L("禁止 ", "BAN ") + (gi + 1) + "</span>" + ngPoolText(g.p, g.w);
+              });
+              var pt = card.querySelector(".p-ng-title"); if (pt) pt.textContent = L("この人の禁止項目（3個）", "This player's bans (3)");
+            }
+          });
+          var bn = $("nBossName"); if (bn && !bn.classList.contains("spinning")) bn.textContent = bExp(nCurrent.boss);
+        }
+      }
+      $("langToggle").addEventListener("click", function () {
+        LANG = LANG === "en" ? "ja" : "en";
+        applyLang();
+      });
+
+      setMode("normal");
+
+      /* ===== 起動：コード入力欄とホスト画面を表示（遷移はコード入力でのみ行う） ===== */
+    </script>
+  </body>
+</html>
